@@ -1,0 +1,1144 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tulis ayat</title>
+<meta name="claude:search" content="Al-Quran lengkap 114 surah dalam bentuk buku dua halaman yang bisa dibalik, untuk latihan menulis ayat dengan Apple Pencil, stylus, atau jari di iPad dan tablet. Mode tebalkan mengunci coretan di dalam bentuk huruf. Setelah satu ayat selesai ditebalkan, arti bahasa Indonesia dibacakan dengan suara perempuan. Mode salin menampilkan ayat di satu halaman dan kertas bergaris di seberangnya.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: bilah atas, meja berisi buku dua halaman (satu halaman di layar sempit), kotak arti, bilah alat. Kertas selalu terang di kedua tema. */
+:root {
+  --bg: #EEF2EF;
+  --desk: #D5DED9;
+  --panel: #FFFFFF;
+  --fg: #17231F;
+  --muted: #55645E;
+  --line: #CBD5D0;
+  --accent: #0E6B58;
+  --accent-fg: #FFFFFF;
+  --shadow: 0 1px 2px rgba(15, 35, 28, .08), 0 6px 18px rgba(15, 35, 28, .12);
+  --ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --arabic: "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1512; --desk: #09100D; --panel: #16201B; --fg: #E7EEE9; --muted: #9AA9A2; --line: #2A3831;
+    --accent: #4FC3A5; --accent-fg: #06241C;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1512; --desk: #09100D; --panel: #16201B; --fg: #E7EEE9; --muted: #9AA9A2; --line: #2A3831;
+  --accent: #4FC3A5; --accent-fg: #06241C;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  padding-block: 8px 0;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.4 var(--ui);
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+}
+.app { height: 100%; display: flex; flex-direction: column; gap: 8px; max-width: 1500px; margin: 0 auto; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.brand { display: flex; flex-direction: column; margin-right: auto; min-width: 0; }
+h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.info { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 3px; gap: 3px; }
+.seg button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--fg); font: 500 14px var(--ui); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+select, input[type="number"] {
+  min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); color: var(--fg); font: 15px var(--ui); max-width: 100%;
+}
+#surah { min-width: 0; width: min(240px, 100%); }
+#pageNo { width: 84px; font-variant-numeric: tabular-nums; }
+.pager { display: flex; align-items: center; gap: 6px; }
+.btn {
+  min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); color: var(--fg); font: 500 14px var(--ui); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.btn.sm { min-height: 38px; padding: 0 12px; font-size: 13.5px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hint { margin: 0; color: var(--muted); font-size: 12.5px; }
+
+.desk { position: relative; flex: 1 1 0; min-height: 0; background: var(--desk); border-radius: 14px; overflow: hidden; display: grid; place-items: center; }
+.book { position: relative; perspective: 2600px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.book::before { content: ""; position: absolute; inset: 5px -7px -7px; background: rgba(0, 0, 0, .22); border-radius: 4px; filter: blur(1px); }
+.slot { position: absolute; top: 0; }
+.slot::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; z-index: 2; }
+.slot.sl::after { right: 0; background: linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,.13)); }
+.slot.sr::after { left: 0; background: linear-gradient(to left, rgba(0,0,0,0), rgba(0,0,0,.13)); }
+.page { position: relative; background: #FBFAF6; box-shadow: 0 1px 0 rgba(0, 0, 0, .08); overflow: hidden; }
+.page canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.leaf { position: absolute; left: 0; top: 0; transform-origin: right center; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; z-index: 5; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face.back { transform: rotateY(180deg); }
+.shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 3; }
+.book[data-busy] .page canvas { pointer-events: none; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; pointer-events: none; }
+
+.cap { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
+.capMain { flex: 1 1 260px; min-width: 0; }
+.capLabel { font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+.capText { margin: 2px 0 0; font-size: 15px; line-height: 1.45; max-height: 4.4em; overflow-y: auto; }
+.capBtns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.tools {
+  position: relative; margin-bottom: 8px; padding: 6px 8px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center;
+}
+.grp { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.sw { width: 44px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.sw i { width: 26px; height: 26px; border-radius: 50%; display: block; border: 1px solid var(--line); }
+.sw[aria-pressed="true"] { border-color: var(--accent); }
+.size { display: flex; align-items: center; gap: 8px; min-width: 130px; flex: 1 1 130px; max-width: 220px; }
+.dot { width: 22px; height: 22px; display: grid; place-items: center; flex: none; }
+.dot i { display: block; border-radius: 50%; background: var(--fg); }
+input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+details.view { position: relative; }
+details.view summary { list-style: none; }
+details.view summary::-webkit-details-marker { display: none; }
+details.view .pop {
+  position: absolute; bottom: calc(100% + 10px); right: 0; z-index: 10; width: min(320px, 88vw);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pop label { font-size: 12.5px; font-weight: 500; color: var(--muted); display: block; margin-bottom: 2px; }
+.pop select { width: 100%; }
+.pop .credit { font-size: 11.5px; color: var(--muted); margin: 0; }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 20; max-width: calc(100% - 32px);
+}
+.over { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sheet { background: var(--panel); border-radius: 16px; padding: 14px; max-width: 900px; width: 100%; max-height: 92%; display: flex; flex-direction: column; gap: 10px; }
+.sheet img { max-width: 100%; max-height: 66vh; object-fit: contain; align-self: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; -webkit-touch-callout: default; }
+@media (max-width: 560px) { .brand { flex: 1 1 100%; flex-direction: row; align-items: baseline; gap: 10px; } }
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <h1>Tulis ayat</h1>
+      <span class="info" id="info">Memuat Al-Quran…</span>
+    </div>
+    <div class="seg" role="group" aria-label="Mode latihan">
+      <button type="button" id="modeTebal" aria-pressed="true">Tebalkan</button>
+      <button type="button" id="modeSalin" aria-pressed="false">Salin</button>
+    </div>
+    <select id="surah" aria-label="Pilih surah"></select>
+    <div class="pager">
+      <input type="number" id="pageNo" min="1" value="1" inputmode="numeric" aria-label="Nomor halaman">
+      <button type="button" class="btn" id="goPage">Buka</button>
+    </div>
+    <button type="button" class="btn" id="next" aria-label="Halaman berikutnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Lanjut
+    </button>
+    <button type="button" class="btn" id="prev" aria-label="Halaman sebelumnya">Kembali
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </header>
+
+  <main class="desk" id="desk">
+    <div class="book" id="book">
+      <div class="slot sl" id="slotA"></div>
+      <div class="slot sr" id="slotB"></div>
+      <div class="leaf" id="leaf" hidden>
+        <div class="face front" id="faceF"><div class="shade" id="shadeF"></div></div>
+        <div class="face back" id="faceB"><div class="shade" id="shadeB"></div></div>
+      </div>
+    </div>
+    <div class="loading" id="loading">Memuat Al-Quran…</div>
+  </main>
+
+  <section class="cap" aria-label="Arti ayat" aria-live="polite">
+    <div class="capMain">
+      <div class="capLabel" id="capLabel">Arti</div>
+      <p class="capText" id="capText"></p>
+    </div>
+    <div class="capBtns">
+      <button type="button" class="btn sm primary" id="readPage" hidden>Selesai menulis, artikan</button>
+      <button type="button" class="btn sm" id="voiceToggle" aria-pressed="true">Suara arti: nyala</button>
+      <button type="button" class="btn sm" id="capPlay">Dengarkan lagi</button>
+      <button type="button" class="btn sm" id="capStop">Berhenti</button>
+    </div>
+  </section>
+
+  <div class="tools" role="toolbar" aria-label="Alat tulis">
+    <div class="grp" role="group" aria-label="Alat">
+      <button type="button" class="btn" id="toolPen" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg>Pena
+      </button>
+      <button type="button" class="btn" id="toolEraser" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15l8-8 6 6-5 5H8z"/><path d="M13 20h7"/></svg>Hapus
+      </button>
+      <button type="button" class="btn" id="toolHand" aria-pressed="false" title="Geser jari untuk membalik halaman">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 013 0v5m0 0V4.5a1.5 1.5 0 013 0V11m0 0V6a1.5 1.5 0 013 0v8a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.5a1.5 1.5 0 012.4-1.8L8 14"/></svg>Balik
+      </button>
+    </div>
+    <div class="grp" role="group" aria-label="Warna tinta" id="colors">
+      <button type="button" class="sw" data-color="#14213A" aria-label="Hitam" aria-pressed="true"><i style="background:#14213A"></i></button>
+      <button type="button" class="sw" data-color="#1D4ED8" aria-label="Biru" aria-pressed="false"><i style="background:#1D4ED8"></i></button>
+      <button type="button" class="sw" data-color="#B42318" aria-label="Merah" aria-pressed="false"><i style="background:#B42318"></i></button>
+      <button type="button" class="sw" data-color="#0E8A6B" aria-label="Hijau" aria-pressed="false"><i style="background:#0E8A6B"></i></button>
+    </div>
+    <div class="size">
+      <span class="dot" aria-hidden="true"><i id="dot"></i></span>
+      <input type="range" id="brush" min="1" max="12" step="1" value="4" aria-label="Ketebalan garis">
+    </div>
+    <div class="grp">
+      <button type="button" class="btn" id="stylusOnly" aria-pressed="false" title="Sentuhan jari hanya membalik halaman, Pencil yang menulis">Hanya stylus</button>
+      <button type="button" class="btn" id="undo">Urungkan</button>
+      <button type="button" class="btn" id="redo">Ulangi</button>
+      <button type="button" class="btn" id="clear">Hapus halaman</button>
+      <details class="view" id="viewMenu">
+        <summary class="btn" role="button">Tampilan dan suara</summary>
+        <div class="pop">
+          <div id="goField">
+            <label for="go">Kejelasan panduan huruf</label>
+            <input type="range" id="go" min="10" max="70" step="2" value="30">
+          </div>
+          <div id="thField">
+            <label for="th">Ketelitian tebalkan: <span id="thVal">70</span>%</label>
+            <input type="range" id="th" min="50" max="90" step="5" value="70">
+          </div>
+          <div id="voiceField">
+            <label for="voiceSel">Suara pembaca arti</label>
+            <select id="voiceSel" aria-label="Suara pembaca arti"></select>
+            <p class="hint" id="voiceNote"></p>
+          </div>
+          <div id="rateField">
+            <label for="rate">Kecepatan suara</label>
+            <input type="range" id="rate" min="70" max="130" step="5" value="95">
+          </div>
+          <button type="button" class="btn sm" id="voiceTest">Coba suara</button>
+          <p class="credit">Teks Arab dan terjemahan Indonesia (Kementerian Agama RI) dari proyek quran-json, lisensi CC BY-SA 4.0. Nomor halaman mengikuti buku ini, bukan mushaf cetak.</p>
+        </div>
+      </details>
+      <button type="button" class="btn primary" id="save">Simpan gambar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="over" id="over" hidden>
+  <div class="sheet" role="dialog" aria-label="Gambar hasil tulisan">
+    <img id="overImg" alt="Hasil tulisan">
+    <p class="hint">Tekan lama gambar, lalu pilih Simpan ke Foto atau Simpan Gambar.</p>
+    <button type="button" class="btn primary" id="overClose">Tutup</button>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const PAPER = "#FBFAF6", TXT = "#1B2B26", TEAL = "#0E6B58", RULE = "#BFD0DE";
+const FONT = '"Amiri Quran","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif';
+const UI = 'Inter,system-ui,-apple-system,"Segoe UI",sans-serif';
+const BISM = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
+const $ = (id) => document.getElementById(id);
+const arDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+/* ---------- ukuran halaman (sama untuk pembagian halaman dan tata letak) ---------- */
+const K = { fs: 0.056, lh: 1.9, mx: 0.09, top: 0.10, bot: 0.11, gap: 0.3, head: 1.5 };
+
+/* ---------- pembagian halaman: tetap sama di setiap perangkat ---------- */
+const MARK_ONLY = /^[\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]+$/;
+function splitWords(t) {
+  const out = [];
+  t.split(/\s+/).filter(Boolean).forEach((w) => {
+    if (MARK_ONLY.test(w) && out.length) out[out.length - 1] += " " + w; else out.push(w);
+  });
+  return out;
+}
+function buildBook(Q) {
+  const REF = 420, fs = REF * K.fs, lh = fs * K.lh, sp = fs * 0.3, gap = fs * K.gap;
+  const top = REF * K.top, limit = REF * 1.4 - REF * K.bot, innerW = REF - 2 * REF * K.mx;
+  const headH = fs * K.head + fs * 0.45;
+  // lebar kira-kira dari jumlah huruf, bukan dari font, supaya halaman sama di semua perangkat
+  const est = (s) => { let n = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if ((c >= 0x621 && c <= 0x64A) || (c >= 0x671 && c <= 0x6D3)) n++; } return fs * (0.54 * n + 0.15); };
+
+  const pages = [], AY = [], surahPage = {};
+  let cur = { blocks: [], y: top }, run = null, lineN = 0, lineW = 0;
+  const startPage = () => { pages.push(cur); cur = { blocks: [], y: top }; run = null; lineN = 0; lineW = 0; };
+  const place = (tk) => {
+    const need = lineN ? lineW + sp + tk.w : tk.w;
+    if (lineN > 0 && need > innerW) { cur.y += lh; lineN = 0; lineW = 0; }
+    if (lineN === 0 && cur.y + lh > limit + 0.5) { if (run) run.cont = true; startPage(); }
+    if (!run) { if (cur.blocks.length) cur.y += gap; run = { t: "run", toks: [] }; cur.blocks.push(run); }
+    run.toks.push(tk.m != null ? { m: tk.m, a: tk.a } : { s: tk.s, a: tk.a });
+    lineW = lineN ? lineW + sp + tk.w : tk.w; lineN++;
+  };
+
+  Q.forEach((s) => {
+    if (lineN > 0) { cur.y += lh; lineN = 0; lineW = 0; }
+    run = null;
+    const need = (cur.blocks.length ? gap : 0) + headH + (s.b ? gap + lh : 0) + gap + 2 * lh;
+    if (cur.blocks.length && cur.y + need > limit) startPage();
+    surahPage[s.n] = pages.length;
+    if (cur.blocks.length) cur.y += gap;
+    cur.blocks.push({ t: "head", ar: s.ar, lat: s.lat }); cur.y += headH;
+    if (s.b) { cur.y += gap; cur.blocks.push({ t: "bism" }); cur.y += lh; }
+    s.v.forEach((v, i) => {
+      const g = AY.length;
+      AY.push({ sn: s.n, vn: i + 1, lat: s.lat, ar: v[0], tr: v[1], pages: [], endPage: -1 });
+      splitWords(v[0]).forEach((w) => place({ s: w, w: est(w), a: g }));
+      place({ m: i + 1, w: fs * 1.15, a: g });
+    });
+  });
+  if (lineN > 0) { cur.y += lh; }
+  pages.push(cur);
+
+  pages.forEach((p, pi) => {
+    let first = -1, last = -1;
+    p.blocks.forEach((b) => {
+      if (b.t !== "run") return;
+      b.toks.forEach((tk) => {
+        if (first < 0) first = tk.a;
+        last = tk.a;
+        const ap = AY[tk.a].pages;
+        if (ap[ap.length - 1] !== pi) ap.push(pi);
+        if (tk.m != null) AY[tk.a].endPage = pi;
+      });
+    });
+    if (first < 0) { p.sn = 1; p.label = ""; return; }
+    const f = AY[first], l = AY[last];
+    p.sn = f.sn;
+    p.label = f.sn === l.sn ? (f.vn === l.vn ? f.lat + " · ayat " + f.vn : f.lat + " · ayat " + f.vn + "–" + l.vn) : f.lat + " " + f.vn + " – " + l.lat + " " + l.vn;
+  });
+  return { id: "q", pages: pages, AY: AY, surahPage: surahPage, surahs: Q.map((s) => ({ n: s.n, lat: s.lat, ar: s.ar, id: s.id })) };
+}
+
+/* ---------- tata letak halaman (kanvas) ---------- */
+const mctx = document.createElement("canvas").getContext("2d");
+let NORM = false; // true bila font Amiri Quran tidak termuat: ganti sukun gaya mushaf dengan sukun biasa
+const norm = (s) => (NORM ? s.replace(/\u06E1/g, "\u0652") : s);
+const amiriLoaded = () => !!(document.fonts && Array.from(document.fonts).some((f) => /Amiri Quran/.test(f.family) && f.status === "loaded"));
+function layoutPage(page, pw) {
+  const ph = pw * 1.4, mx = pw * K.mx, top = pw * K.top, limit = ph - pw * K.bot, innerW = pw - 2 * mx;
+  let fs = pw * K.fs, L = null;
+  for (let t = 0; t < 18; t++) {
+    L = build(fs);
+    if (L.bottom <= limit || fs < pw * 0.03) break;
+    fs *= 0.94;
+  }
+  L.label = page.label;
+  return L;
+
+  function build(fs) {
+    const items = [], lh = fs * K.lh, sp = fs * 0.3, gap = fs * K.gap;
+    let y = top, firstRule = null;
+    mctx.direction = "rtl";
+    const W = (txt, sz) => { mctx.font = sz + "px " + FONT; return mctx.measureText(txt).width; };
+    page.blocks.forEach((b, bi) => {
+      if (bi > 0) y += gap;
+      if (b.t === "head") {
+        const hh = fs * K.head, sz = fs * 1.05, ar = norm(b.ar), w = W(ar, sz);
+        items.push({ k: "bar", x: mx, y: y, w: innerW, h: hh, lat: b.lat });
+        items.push({ k: "word", text: ar, size: sz, x: pw / 2 + w / 2, y: y + hh * 0.68, w: w });
+        y += hh + fs * 0.45;
+      } else if (b.t === "bism") {
+        const sz = fs * 0.95, bs = norm(BISM), w = W(bs, sz);
+        items.push({ k: "word", text: bs, size: sz, x: pw / 2 + w / 2, y: y + lh * 0.68, w: w });
+        if (firstRule === null) firstRule = y + lh * 0.86;
+        y += lh;
+      } else {
+        const toks = b.toks.map((tk) => { if (tk.m != null) return { m: tk.m, a: tk.a, w: fs * 1.15 }; const s = norm(tk.s); return { s: s, a: tk.a, w: W(s, fs) }; });
+        const lines = []; let line = [], lw = 0;
+        toks.forEach((tk) => {
+          const need = lw + (line.length ? sp : 0) + tk.w;
+          if (line.length && need > innerW) { lines.push(line); line = []; lw = 0; }
+          lw += (line.length ? sp : 0) + tk.w; line.push(tk);
+        });
+        if (line.length) lines.push(line);
+        lines.forEach((ln, li) => {
+          const total = ln.reduce((s, t) => s + t.w, 0), last = li === lines.length - 1;
+          let gp = sp;
+          if ((!last || b.cont) && ln.length > 1) gp = Math.min((innerW - total) / (ln.length - 1), sp * 3.2);
+          const lineW = total + gp * (ln.length - 1);
+          let x = pw / 2 + lineW / 2;
+          const base = y + lh * 0.68;
+          ln.forEach((tk) => {
+            if (tk.m != null) items.push({ k: "mark", n: tk.m, a: tk.a, cx: x - tk.w / 2, cy: base - fs * 0.28, r: fs * 0.42, size: fs * 0.5 });
+            else items.push({ k: "word", text: tk.s, a: tk.a, size: fs, x: x, y: base, w: tk.w });
+            x -= tk.w + gp;
+          });
+          if (firstRule === null) firstRule = y + lh * 0.86;
+          y += lh;
+        });
+      }
+    });
+    return { fs: fs, lh: lh, items: items, bottom: y, firstRule: firstRule === null ? top + lh : firstRule, pw: pw, ph: ph, mx: mx, limit: limit };
+  }
+}
+
+/* ---------- gambar halaman ---------- */
+function rr(c, x, y, w, h, r) {
+  c.beginPath();
+  if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
+}
+function drawPage(c, d, L, pw, guide) {
+  const ph = pw * 1.4;
+  c.setLineDash([]);
+  c.fillStyle = PAPER; c.fillRect(0, 0, pw, ph);
+  c.strokeStyle = TEAL; c.globalAlpha = 0.85; c.lineWidth = 1.3;
+  c.strokeRect(pw * 0.04, pw * 0.04, pw - pw * 0.08, ph - pw * 0.08);
+  c.lineWidth = 0.6;
+  c.strokeRect(pw * 0.05, pw * 0.05, pw - pw * 0.1, ph - pw * 0.1);
+  c.globalAlpha = 1;
+  if (!d || d.kind === "blank" || !L) return;
+  c.direction = "ltr"; c.textAlign = "center"; c.fillStyle = TEAL;
+  c.font = "500 " + Math.max(9, pw * 0.027) + "px " + UI;
+  if (L.label) c.fillText(L.label, pw / 2, pw * 0.083);
+  c.direction = "rtl"; c.font = (pw * 0.034) + "px " + FONT;
+  c.fillText(arDigits(d.idx + 1), pw / 2, ph - pw * 0.062);
+  const trace = d.kind === "trace", write = d.kind === "write";
+  if (write) {
+    c.strokeStyle = RULE; c.lineWidth = 1;
+    for (let y = L.firstRule; y < ph - pw * 0.1; y += L.lh) {
+      c.beginPath(); c.moveTo(L.mx, y); c.lineTo(pw - L.mx, y); c.stroke();
+    }
+  }
+  for (const it of L.items) {
+    if (it.k === "bar") {
+      c.fillStyle = "rgba(14,107,88,0.07)"; c.strokeStyle = TEAL; c.lineWidth = 1.2;
+      rr(c, it.x, it.y, it.w, it.h, it.h * 0.22); c.fill(); c.stroke();
+      if (!write) {
+        c.direction = "ltr"; c.textAlign = "left"; c.fillStyle = TEAL;
+        c.font = "500 " + Math.min(L.fs * 0.34, 11) + "px " + UI;
+        c.fillText(it.lat, it.x + 10, it.y + it.h * 0.62);
+      }
+    } else if (write) {
+      continue;
+    } else if (it.k === "word") {
+      c.direction = "rtl"; c.textAlign = "right"; c.font = it.size + "px " + FONT;
+      c.fillStyle = TXT; c.globalAlpha = trace ? guide : 1;
+      c.fillText(it.text, it.x, it.y); c.globalAlpha = 1;
+    } else if (it.k === "mark") {
+      const done = trace && doneSet.has(it.a);
+      c.globalAlpha = trace ? Math.max(guide, 0.5) : 1;
+      c.strokeStyle = TEAL; c.lineWidth = done ? 2 : 1.4;
+      c.beginPath(); c.arc(it.cx, it.cy, it.r, 0, Math.PI * 2);
+      if (done) { c.fillStyle = "rgba(14,107,88,0.9)"; c.fill(); }
+      c.stroke();
+      c.fillStyle = done ? "#FFFFFF" : TEAL; c.direction = "ltr"; c.textAlign = "center"; c.font = it.size + "px " + FONT;
+      c.fillText(arDigits(it.n), it.cx, it.cy + it.size * 0.34);
+      c.globalAlpha = 1;
+    }
+  }
+  c.direction = "ltr"; c.textAlign = "left";
+}
+function drawMask(g, L) {
+  g.fillStyle = "#000"; g.strokeStyle = "#000"; g.lineJoin = "round";
+  for (const it of L.items) {
+    if (it.k !== "word") continue;
+    g.direction = "rtl"; g.textAlign = "right"; g.font = it.size + "px " + FONT;
+    g.lineWidth = L.fs * 0.075;
+    g.strokeText(it.text, it.x, it.y); g.fillText(it.text, it.x, it.y);
+  }
+}
+
+/* ---------- keadaan ---------- */
+const S = { mode: "tebal", guide: 0.3, th: 0.7, tool: "pen", color: "#14213A", brush: 4, stylusOnly: false, voiceOn: true, voiceURI: "", rate: 0.95 };
+let BK = { id: "q", pages: [{ blocks: [], sn: 1, label: "" }], AY: [], surahPage: {}, surahs: [] };
+let pos = 0, startC = 0, twoUp = true, pw = 400, dpr = 1, busy = false, ready = false;
+const store = {}, hist = [], redoH = [], doneSet = new Set(), loadedKeys = new Set();
+const layoutCache = new Map();
+
+function load() {
+  try {
+    const j = JSON.parse(localStorage.getItem("tulis-ayat-v3") || "null");
+    if (j && typeof j === "object") {
+      if (j.mode === "salin" || j.mode === "tebal") S.mode = j.mode;
+      if (j.guide >= 0.1 && j.guide <= 0.7) S.guide = j.guide;
+      if (j.th >= 0.5 && j.th <= 0.9) S.th = j.th;
+      if (j.brush >= 1 && j.brush <= 12) S.brush = j.brush;
+      if (typeof j.voiceOn === "boolean") S.voiceOn = j.voiceOn;
+      if (typeof j.voiceURI === "string") S.voiceURI = j.voiceURI;
+      if (j.rate >= 0.7 && j.rate <= 1.3) S.rate = j.rate;
+      if (j.page >= 0) startC = j.page;
+    }
+    const dn = JSON.parse(localStorage.getItem("tulis-ayat-done") || "[]");
+    if (Array.isArray(dn)) dn.forEach((g) => doneSet.add(g));
+  } catch (e) {}
+}
+function persist() {
+  try {
+    localStorage.setItem("tulis-ayat-v3", JSON.stringify({ mode: S.mode, guide: S.guide, th: S.th, brush: S.brush, voiceOn: S.voiceOn, voiceURI: S.voiceURI, rate: S.rate, page: contentIdx() }));
+  } catch (e) {}
+}
+let doneTimer = 0;
+function persistDone() {
+  clearTimeout(doneTimer);
+  doneTimer = setTimeout(() => { try { localStorage.setItem("tulis-ayat-done", JSON.stringify(Array.from(doneSet))); } catch (e) {} }, 400);
+}
+
+const nPages = () => BK.pages.length;
+const seqLen = () => (S.mode === "salin" ? nPages() * 2 : nPages());
+function descAt(i) {
+  if (i < 0 || i >= seqLen()) return { kind: "blank", key: null, idx: 0 };
+  if (S.mode === "tebal") return { kind: "trace", idx: i, key: BK.id + ":T" + i };
+  const c = i >> 1;
+  return i % 2 === 0 ? { kind: "ref", idx: c, key: null } : { kind: "write", idx: c, key: BK.id + ":W" + c };
+}
+function layoutFor(d) {
+  const k = BK.id + ":" + d.idx + ":" + pw;
+  let L = layoutCache.get(k);
+  if (!L) {
+    L = layoutPage(BK.pages[d.idx], pw);
+    layoutCache.set(k, L);
+    if (layoutCache.size > 40) layoutCache.delete(layoutCache.keys().next().value);
+  }
+  return L;
+}
+
+/* ---------- penyimpanan coretan di perangkat ---------- */
+let idb = null;
+function openDB() {
+  return new Promise((res) => {
+    try {
+      const r = indexedDB.open("tulis-ayat", 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore("ink"); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+      r.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+const idbGet = (key) => new Promise((res) => {
+  try { const q = idb.transaction("ink").objectStore("ink").get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); }
+});
+const idbPut = (key, val) => {
+  try { const tx = idb.transaction("ink", "readwrite"); if (val && val.length) tx.objectStore("ink").put(val, key); else tx.objectStore("ink").delete(key); } catch (e) {}
+};
+const pendingSave = new Set(); let saveTimer = 0;
+function scheduleSave(key) {
+  if (!idb || !key) return;
+  pendingSave.add(key);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { pendingSave.forEach((k) => idbPut(k, store[k] || [])); pendingSave.clear(); }, 600);
+}
+function loadInk(key) {
+  if (!idb || loadedKeys.has(key)) return;
+  loadedKeys.add(key);
+  idbGet(key).then((v) => {
+    if (v && v.length) { store[key] = v.concat(store[key] || []); refresh(key); evalCoverage(false); updBtns(); }
+  });
+}
+
+/* ---------- goresan ---------- */
+const widthPx = (s, p, w, r) => s.size * (w / 420) * r * (s.tool === "eraser" ? 3.5 : 0.5 + p);
+function setupStroke(ctx, s) {
+  ctx.globalCompositeOperation = s.tool === "eraser" ? "destination-out" : "source-over";
+  ctx.strokeStyle = ctx.fillStyle = s.tool === "eraser" ? "#000" : s.color;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+}
+function paintSeg(ctx, s, a, b, w, r) {
+  setupStroke(ctx, s);
+  ctx.lineWidth = widthPx(s, (a.p + b.p) / 2, w, r);
+  ctx.beginPath(); ctx.moveTo(a.x * w * r, a.y * w * r); ctx.lineTo(b.x * w * r, b.y * w * r); ctx.stroke();
+  ctx.globalCompositeOperation = "source-over";
+}
+function paintDot(ctx, s, a, w, r) {
+  setupStroke(ctx, s);
+  ctx.beginPath(); ctx.arc(a.x * w * r, a.y * w * r, widthPx(s, a.p, w, r) / 2, 0, Math.PI * 2); ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+}
+function paintStrokes(ctx, list, w, r) {
+  list.forEach((s) => {
+    if (s.pts.length === 1) paintDot(ctx, s, s.pts[0], w, r);
+    else for (let i = 1; i < s.pts.length; i++) paintSeg(ctx, s, s.pts[i - 1], s.pts[i], w, r);
+  });
+}
+
+/* ---------- tampilan halaman ---------- */
+const TMP = document.createElement("canvas"), tmpx = TMP.getContext("2d");
+const LIVEC = document.createElement("canvas"), livex = LIVEC.getContext("2d");
+let live = null;
+
+class PageView {
+  constructor(isStatic) {
+    this.isStatic = isStatic;
+    this.el = document.createElement("div"); this.el.className = "page"; this.el.__view = this;
+    this.tc = document.createElement("canvas"); this.ic = document.createElement("canvas");
+    this.el.append(this.tc, this.ic);
+    this.t = this.tc.getContext("2d"); this.i = this.ic.getContext("2d", { willReadFrequently: true });
+    this.raw = isStatic ? document.createElement("canvas") : null;
+    this.maskC = document.createElement("canvas"); this.mask = null; this.maskAlpha = null;
+    this.desc = null; this.raf = 0;
+  }
+  inkable() { return !!(this.desc && (this.desc.kind === "trace" || this.desc.kind === "write")); }
+  resize() {
+    const W = Math.round(pw * dpr), H = Math.round(pw * 1.4 * dpr);
+    this.el.style.width = pw + "px"; this.el.style.height = Math.round(pw * 1.4) + "px";
+    this.tc.width = this.ic.width = W; this.tc.height = this.ic.height = H;
+    if (this.raw) { this.raw.width = W; this.raw.height = H; }
+  }
+  show(d) { this.desc = d; this.render(); }
+  renderText() {
+    this.t.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const d = this.desc;
+    drawPage(this.t, d, d && d.kind !== "blank" && ready ? layoutFor(d) : null, pw, S.guide);
+  }
+  render() {
+    const d = this.desc;
+    this.renderText();
+    this.mask = null; this.maskAlpha = null;
+    if (d && d.kind === "trace" && ready) {
+      const g = this.maskC.getContext("2d", { willReadFrequently: true });
+      this.maskC.width = this.ic.width; this.maskC.height = this.ic.height;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawMask(g, layoutFor(d));
+      this.mask = this.maskC;
+    }
+    if (this.inkable() && this.isStatic) loadInk(d.key);
+    this.rebuildInk();
+  }
+  rebuildInk() {
+    if (this.isStatic && this.raw) {
+      const r = this.raw.getContext("2d");
+      r.setTransform(1, 0, 0, 1, 0, 0); r.clearRect(0, 0, this.raw.width, this.raw.height);
+      if (this.inkable()) paintStrokes(r, store[this.desc.key] || [], pw, dpr);
+    }
+    this.compose();
+  }
+  compose() {
+    const W = this.ic.width, H = this.ic.height;
+    this.i.setTransform(1, 0, 0, 1, 0, 0); this.i.clearRect(0, 0, W, H);
+    if (!this.inkable()) return;
+    if (TMP.width !== W || TMP.height !== H) { TMP.width = W; TMP.height = H; } else { tmpx.setTransform(1, 0, 0, 1, 0, 0); tmpx.clearRect(0, 0, W, H); }
+    tmpx.globalCompositeOperation = "source-over";
+    if (this.isStatic) tmpx.drawImage(this.raw, 0, 0); else paintStrokes(tmpx, store[this.desc.key] || [], pw, dpr);
+    if (live && live.view === this && live.stroke.tool === "pen") tmpx.drawImage(LIVEC, 0, 0);
+    if (this.mask) { tmpx.globalCompositeOperation = "destination-in"; tmpx.drawImage(this.mask, 0, 0); tmpx.globalCompositeOperation = "source-over"; }
+    this.i.drawImage(TMP, 0, 0);
+  }
+  schedule() {
+    if (this.raf) return;
+    this.raf = requestAnimationFrame(() => { this.raf = 0; this.compose(); });
+  }
+}
+
+const book = $("book"), slotA = $("slotA"), slotB = $("slotB"), leaf = $("leaf");
+const vA = new PageView(true), vB = new PageView(true), fF = new PageView(false), fB = new PageView(false);
+slotA.appendChild(vA.el); slotB.appendChild(vB.el);
+$("faceF").prepend(fF.el); $("faceB").prepend(fB.el);
+const visible = () => (twoUp ? [vA, vB] : [vA]);
+
+/* ---------- tata letak buku ---------- */
+function relayout() {
+  const r = $("desk").getBoundingClientRect();
+  const W = r.width - 24, H = r.height - 24;
+  if (W < 20 || H < 20) return;
+  twoUp = W >= 620;
+  const cols = twoUp ? 2 : 1;
+  pw = Math.max(160, Math.floor(Math.min(W / cols, H / 1.4)));
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const ph = Math.round(pw * 1.4);
+  book.style.width = cols * pw + "px"; book.style.height = ph + "px";
+  slotA.style.left = "0px"; slotA.style.width = pw + "px"; slotA.style.height = ph + "px";
+  slotB.style.left = pw + "px"; slotB.style.width = pw + "px"; slotB.style.height = ph + "px";
+  slotB.hidden = !twoUp;
+  leaf.style.width = pw + "px"; leaf.style.height = ph + "px";
+  [vA, vB, fF, fB].forEach((v) => v.resize());
+  if (twoUp) pos = pos & ~1;
+  layoutCache.clear();
+  showStatic();
+}
+function showStatic() {
+  pos = Math.max(0, Math.min(pos, Math.max(0, seqLen() - 1)));
+  if (twoUp) pos &= ~1;
+  if (twoUp) { vB.show(descAt(pos)); vA.show(descAt(pos + 1)); }
+  else { vA.show(descAt(pos)); vB.show({ kind: "blank" }); }
+  syncUI();
+  evalCoverage(false);
+}
+
+function contentIdx() { const d = descAt(pos); return d.kind === "blank" ? 0 : d.idx; }
+function syncUI() {
+  const step = twoUp ? 2 : 1;
+  const ds = (twoUp ? [descAt(pos), descAt(pos + 1)] : [descAt(pos)]).filter((d) => d.kind !== "blank");
+  const nums = ds.map((d) => d.idx + 1);
+  const total = nPages();
+  const a = nums.length ? Math.min.apply(null, nums) : 1, b = nums.length ? Math.max.apply(null, nums) : 1;
+  let t = ready ? "Halaman " + (a === b ? a : a + "–" + b) + " dari " + total : "Memuat Al-Quran…";
+  if (ready && S.mode === "salin") t += twoUp ? " · baca di kanan, tulis di kiri" : (descAt(pos).kind === "ref" ? " · ayat" : " · tulis di sini");
+  $("info").textContent = t;
+  if (ready) {
+    const c = contentIdx();
+    $("surah").value = String(BK.pages[c].sn);
+    if (document.activeElement !== $("pageNo")) $("pageNo").value = String(c + 1);
+    $("pageNo").max = String(total);
+  }
+  $("next").disabled = !ready || pos + step >= seqLen();
+  $("prev").disabled = !ready || pos - step < 0;
+  $("readPage").hidden = S.mode !== "salin";
+  updBtns();
+}
+function applyMode() {
+  $("modeTebal").setAttribute("aria-pressed", String(S.mode === "tebal"));
+  $("modeSalin").setAttribute("aria-pressed", String(S.mode === "salin"));
+  $("goField").hidden = S.mode !== "tebal";
+  $("thField").hidden = S.mode !== "tebal";
+  resetCaption();
+}
+function setMode(m) {
+  if (m === S.mode || busy || !ready) return;
+  const c = contentIdx();
+  S.mode = m; applyMode();
+  pos = m === "salin" ? c * 2 : c;
+  showStatic(); persist();
+}
+$("modeTebal").addEventListener("click", () => setMode("tebal"));
+$("modeSalin").addEventListener("click", () => setMode("salin"));
+function gotoContent(c) {
+  if (busy || !ready) return;
+  c = Math.max(0, Math.min(nPages() - 1, Math.round(c)));
+  pos = S.mode === "salin" ? c * 2 : c;
+  showStatic(); persist();
+}
+$("surah").addEventListener("change", () => { const p = BK.surahPage[+$("surah").value]; if (p != null) gotoContent(p); });
+$("goPage").addEventListener("click", () => gotoContent((+$("pageNo").value || 1) - 1));
+$("pageNo").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); gotoContent((+$("pageNo").value || 1) - 1); $("pageNo").blur(); } });
+
+/* ---------- membalik halaman ---------- */
+const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function go(dir) {
+  if (busy || !ready) return;
+  const step = twoUp ? 2 : 1, t = pos + dir * step;
+  if (t < 0 || t >= seqLen()) return;
+  if (reduce()) { pos = t; showStatic(); persist(); return; }
+  busy = true; book.setAttribute("data-busy", "1");
+  let frontD, backD = { kind: "blank" };
+  if (twoUp) {
+    if (dir > 0) { frontD = descAt(pos + 1); backD = descAt(pos + 2); vA.show(descAt(pos + 3)); }
+    else { const a = pos - 2; frontD = descAt(a + 1); backD = descAt(a + 2); vB.show(descAt(a)); }
+  } else {
+    if (dir > 0) { frontD = descAt(pos); vA.show(descAt(pos + 1)); }
+    else { frontD = descAt(pos - 1); }
+  }
+  fF.show(frontD); fB.show(backD);
+  leaf.hidden = false;
+  const o = { duration: 720, easing: "cubic-bezier(.45,.05,.3,1)", fill: "both", direction: dir > 0 ? "normal" : "reverse" };
+  const anims = [
+    leaf.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }], o),
+    $("shadeF").animate([{ opacity: 0, offset: 0 }, { opacity: 0.45, offset: 0.5 }, { opacity: 0.45, offset: 1 }], o),
+    $("shadeB").animate([{ opacity: 0.45, offset: 0 }, { opacity: 0.45, offset: 0.5 }, { opacity: 0, offset: 1 }], o)
+  ];
+  anims[0].onfinish = () => {
+    pos = t; showStatic(); persist();
+    leaf.hidden = true;
+    anims.forEach((a) => a.cancel());
+    busy = false; book.removeAttribute("data-busy");
+  };
+}
+$("next").addEventListener("click", () => go(1));
+$("prev").addEventListener("click", () => go(-1));
+window.addEventListener("keydown", (e) => {
+  if (/^(TEXTAREA|INPUT|SELECT)$/.test((e.target.tagName || ""))) return;
+  if (e.key === "ArrowLeft") go(1);
+  else if (e.key === "ArrowRight") go(-1);
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+});
+
+/* ---------- suara dan arti ---------- */
+const TTS = { ok: "speechSynthesis" in window && "SpeechSynthesisUtterance" in window, unlocked: false, voice: null, pitch: 1 };
+const FEM = /damayanti|gadis|indah|female|perempuan|wanita|siti|putri|bahasa indonesia|indonesian \(indonesia\)/i;
+const MALE = /(^|[^a-z])(male|ardi|andika|pria|laki)/i;
+const idVoices = () => (TTS.ok ? speechSynthesis.getVoices().filter((v) => /^id([-_]|$)/i.test(v.lang) || /indones/i.test(v.name)) : []);
+function pickVoice() {
+  const vs = idVoices();
+  let v = null;
+  if (S.voiceURI) v = vs.find((x) => x.voiceURI === S.voiceURI) || null;
+  if (!v) v = vs.find((x) => FEM.test(x.name) && !MALE.test(x.name)) || vs.find((x) => !MALE.test(x.name)) || vs[0] || null;
+  TTS.voice = v;
+  TTS.pitch = v && FEM.test(v.name) && !MALE.test(v.name) ? 1.05 : 1.2;
+  return v;
+}
+function buildVoiceList() {
+  const sel = $("voiceSel"), vs = idVoices();
+  sel.textContent = "";
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Otomatis (pilih suara perempuan)"; sel.appendChild(o0);
+  vs.forEach((v) => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + " · " + v.lang; sel.appendChild(o); });
+  sel.value = S.voiceURI && vs.some((v) => v.voiceURI === S.voiceURI) ? S.voiceURI : "";
+  const v = pickVoice();
+  const note = $("voiceNote");
+  if (!TTS.ok) note.textContent = "Browser ini tidak punya suara bawaan. Arti tetap tampil sebagai teks.";
+  else if (!vs.length) note.textContent = "Belum ada suara bahasa Indonesia di perangkat ini. Tambahkan lewat pengaturan suara perangkat.";
+  else if (v && FEM.test(v.name) && !MALE.test(v.name)) note.textContent = "Suara terpilih: " + v.name + ".";
+  else note.textContent = "Perangkat tidak menandai suara perempuan. Memakai " + v.name + " dengan nada dinaikkan.";
+}
+if (TTS.ok) {
+  buildVoiceList();
+  try { speechSynthesis.addEventListener("voiceschanged", buildVoiceList); } catch (e) { speechSynthesis.onvoiceschanged = buildVoiceList; }
+}
+function unlockTTS() {
+  if (!TTS.ok || TTS.unlocked) return;
+  TTS.unlocked = true;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+window.addEventListener("pointerdown", unlockTTS, { capture: true });
+function chunks(t) {
+  const parts = t.match(/[^.!?;,]+[.!?;,]*\s*/g) || [t], out = [];
+  let cur = "";
+  parts.forEach((p) => { if (cur && (cur + p).length > 170) { out.push(cur.trim()); cur = p; } else cur += p; });
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+let capList = [], speaking = 0;
+function setCap(g) {
+  const a = BK.AY[g]; if (!a) return;
+  $("capLabel").textContent = "Arti · " + a.lat + " ayat " + a.vn;
+  $("capText").textContent = a.tr;
+}
+function resetCaption() {
+  $("capLabel").textContent = "Arti";
+  $("capText").textContent = S.mode === "tebal"
+    ? "Tebalkan satu ayat sampai hurufnya penuh. Artinya langsung muncul di sini dan dibacakan."
+    : "Salin ayat di halaman kiri. Setelah selesai menulis, tekan Selesai menulis, artikan.";
+  capList = [];
+}
+function speakList(list, opt) {
+  capList = list.slice();
+  if (!list.length) return;
+  if (!TTS.ok || !S.voiceOn) { setCap(list[0]); return; }
+  if (opt && opt.cancel) { try { speechSynthesis.cancel(); } catch (e) {} speaking = 0; }
+  const was = !(opt && opt.cancel) && speechSynthesis.speaking;
+  pickVoice();
+  list.forEach((g) => {
+    const a = BK.AY[g]; if (!a) return;
+    chunks(a.tr).forEach((txt, i) => {
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = "id-ID"; u.rate = S.rate; u.pitch = TTS.pitch;
+      if (TTS.voice) u.voice = TTS.voice;
+      if (i === 0) u.onstart = () => setCap(g);
+      u.onend = u.onerror = () => { speaking = Math.max(0, speaking - 1); };
+      speaking++;
+      try { speechSynthesis.speak(u); } catch (e) {}
+    });
+  });
+  if (!was) setCap(list[0]);
+}
+function stopSpeech() { if (TTS.ok) { try { speechSynthesis.cancel(); } catch (e) {} } speaking = 0; }
+function syncVoiceBtn() {
+  $("voiceToggle").setAttribute("aria-pressed", String(S.voiceOn));
+  $("voiceToggle").textContent = "Suara arti: " + (S.voiceOn ? "nyala" : "mati");
+}
+$("voiceToggle").addEventListener("click", () => { S.voiceOn = !S.voiceOn; if (!S.voiceOn) stopSpeech(); syncVoiceBtn(); persist(); });
+$("capPlay").addEventListener("click", () => {
+  if (!capList.length) { toast("Belum ada ayat yang dipilih."); return; }
+  const wasOff = !S.voiceOn;
+  if (wasOff) S.voiceOn = true;
+  speakList(capList, { cancel: true });
+  if (wasOff) S.voiceOn = false;
+});
+$("capStop").addEventListener("click", stopSpeech);
+$("voiceSel").addEventListener("change", () => { S.voiceURI = $("voiceSel").value; pickVoice(); buildVoiceNote(); persist(); });
+function buildVoiceNote() { const v = TTS.voice; if (v) $("voiceNote").textContent = FEM.test(v.name) && !MALE.test(v.name) ? "Suara terpilih: " + v.name + "." : "Memakai " + v.name + " dengan nada dinaikkan."; }
+$("rate").addEventListener("input", () => { S.rate = +$("rate").value / 100; persist(); });
+$("voiceTest").addEventListener("click", () => {
+  if (!TTS.ok) { toast("Browser ini tidak punya suara bawaan."); return; }
+  stopSpeech(); pickVoice();
+  const u = new SpeechSynthesisUtterance("Dengan nama Allah Yang Maha Pengasih, Maha Penyayang");
+  u.lang = "id-ID"; u.rate = S.rate; u.pitch = TTS.pitch; if (TTS.voice) u.voice = TTS.voice;
+  try { speechSynthesis.speak(u); } catch (e) {}
+});
+$("readPage").addEventListener("click", () => {
+  if (!ready) return;
+  const c = contentIdx();
+  const list = [];
+  BK.AY.forEach((a, g) => { if (a.endPage === c) list.push(g); });
+  if (!list.length) { toast("Tidak ada ayat yang selesai di halaman ini."); return; }
+  const wasOff = !S.voiceOn;
+  S.voiceOn = true; syncVoiceBtn();
+  speakList(list, { cancel: true });
+  if (wasOff) { /* biarkan menyala setelah diminta */ }
+});
+
+/* ---------- cek ayat yang sudah selesai ditebalkan ---------- */
+const partRatio = new Map();
+function evalCoverage(announce) {
+  if (!ready || S.mode !== "tebal") return;
+  const newly = [];
+  visible().forEach((v) => {
+    const d = v.desc;
+    if (!d || d.kind !== "trace" || !v.mask) return;
+    const L = layoutFor(d), W = v.ic.width, H = v.ic.height;
+    const ink = v.i.getImageData(0, 0, W, H).data;
+    if (!v.maskAlpha) v.maskAlpha = v.maskC.getContext("2d").getImageData(0, 0, W, H).data;
+    const mk = v.maskAlpha, tot = new Map(), cov = new Map();
+    for (const it of L.items) {
+      if (it.k !== "word" || it.a == null) continue;
+      const x0 = Math.max(0, Math.floor((it.x - it.w) * dpr)), x1 = Math.min(W, Math.ceil(it.x * dpr));
+      const y0 = Math.max(0, Math.floor((it.y - it.size * 0.95) * dpr)), y1 = Math.min(H, Math.ceil((it.y + it.size * 0.55) * dpr));
+      let m = 0, c = 0;
+      for (let y = y0; y < y1; y++) {
+        let o = (y * W + x0) * 4 + 3;
+        for (let x = x0; x < x1; x++, o += 4) { if (mk[o] > 128) { m++; if (ink[o] > 40) c++; } }
+      }
+      tot.set(it.a, (tot.get(it.a) || 0) + m); cov.set(it.a, (cov.get(it.a) || 0) + c);
+    }
+    tot.forEach((m, a) => { if (m > 0) partRatio.set(d.idx + ":" + a, cov.get(a) / m); });
+    tot.forEach((m, a) => {
+      if (doneSet.has(a) || m <= 0) return;
+      const pgs = BK.AY[a].pages;
+      if (pgs.every((p) => (partRatio.get(p + ":" + a) || 0) >= S.th)) newly.push(a);
+    });
+  });
+  if (!newly.length) return;
+  newly.sort((x, y) => x - y);
+  newly.forEach((a) => doneSet.add(a));
+  persistDone();
+  visible().forEach((v) => v.renderText());
+  if (announce) speakList(newly, {});
+}
+let covTimer = 0;
+function scheduleCoverage(announce) { clearTimeout(covTimer); covTimer = setTimeout(() => evalCoverage(announce), 450); }
+
+/* ---------- menulis ---------- */
+let cur = null, swipe = null;
+function addPt(e, rect) {
+  return { x: (e.clientX - rect.left) / pw, y: (e.clientY - rect.top) / pw, p: e.pointerType === "pen" ? (e.pressure > 0 ? e.pressure : 0.5) : 0.5 };
+}
+book.addEventListener("pointerdown", (e) => {
+  if (busy || !ready) return;
+  if (cur && e.pointerId !== cur.id) return;
+  const pe = e.target.closest && e.target.closest(".page");
+  const view = pe && pe.__view;
+  if (e.pointerType === "pen" && !S.stylusOnly) { S.stylusOnly = true; syncStylus(); }
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  const swipeMode = S.tool === "hand" || (e.pointerType === "touch" && S.stylusOnly) || !view || !view.isStatic || !view.inkable();
+  e.preventDefault();
+  try { book.setPointerCapture(e.pointerId); } catch (err) {}
+  if (swipeMode) { swipe = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+  const rect = view.ic.getBoundingClientRect();
+  const eraserEnd = e.pointerType === "pen" && (e.buttons & 32);
+  const s = { tool: S.tool === "eraser" || eraserEnd ? "eraser" : "pen", color: S.color, size: S.brush, pts: [addPt(e, rect)] };
+  cur = { id: e.pointerId, view: view, rect: rect, stroke: s };
+  live = cur;
+  if (s.tool === "pen") {
+    if (LIVEC.width !== view.ic.width || LIVEC.height !== view.ic.height) { LIVEC.width = view.ic.width; LIVEC.height = view.ic.height; }
+    else { livex.setTransform(1, 0, 0, 1, 0, 0); livex.clearRect(0, 0, LIVEC.width, LIVEC.height); }
+    paintDot(livex, s, s.pts[0], pw, dpr);
+  } else {
+    paintDot(view.raw.getContext("2d"), s, s.pts[0], pw, dpr);
+  }
+  view.schedule();
+});
+book.addEventListener("pointermove", (e) => {
+  if (!cur || e.pointerId !== cur.id) return;
+  e.preventDefault();
+  const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+  const list = evs.length ? evs : [e];
+  const s = cur.stroke, v = cur.view;
+  const ctx = s.tool === "pen" ? livex : v.raw.getContext("2d");
+  list.forEach((ev) => {
+    const prev = s.pts[s.pts.length - 1], pt = addPt(ev, cur.rect);
+    if (Math.abs(pt.x - prev.x) + Math.abs(pt.y - prev.y) < 0.0008) return;
+    s.pts.push(pt);
+    paintSeg(ctx, s, prev, pt, pw, dpr);
+  });
+  v.schedule();
+});
+function endPointer(e) {
+  if (swipe && e.pointerId === swipe.id) {
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (e.type === "pointerup" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx > 0 ? 1 : -1);
+    return;
+  }
+  if (!cur || e.pointerId !== cur.id) return;
+  const s = cur.stroke, v = cur.view;
+  if (s.tool === "pen") v.raw.getContext("2d").drawImage(LIVEC, 0, 0);
+  live = null; cur = null;
+  if (v.inkable()) {
+    const key = v.desc.key;
+    s.pts.forEach((p) => { p.x = +p.x.toFixed(4); p.y = +p.y.toFixed(4); p.p = +p.p.toFixed(2); });
+    (store[key] = store[key] || []).push(s);
+    hist.push({ k: "s", key: key, s: s }); redoH.length = 0;
+    scheduleSave(key);
+    if (v.desc.kind === "trace") scheduleCoverage(true);
+  }
+  v.compose(); updBtns();
+}
+book.addEventListener("pointerup", endPointer);
+book.addEventListener("pointercancel", endPointer);
+book.addEventListener("contextmenu", (e) => e.preventDefault());
+
+/* ---------- riwayat ---------- */
+function visKeys() { return visible().filter((v) => v.inkable()).map((v) => v.desc.key); }
+function refresh(key) { visible().forEach((v) => { if (v.desc && v.desc.key === key) v.rebuildInk(); }); }
+function lastVisible(arr) {
+  const vk = visKeys();
+  for (let i = arr.length - 1; i >= 0; i--) if (vk.indexOf(arr[i].key) >= 0) return i;
+  return -1;
+}
+function undo() {
+  const i = lastVisible(hist); if (i < 0) return;
+  const h = hist.splice(i, 1)[0];
+  if (h.k === "s") { const a = store[h.key] || []; const j = a.lastIndexOf(h.s); if (j >= 0) a.splice(j, 1); }
+  else store[h.key] = h.strokes.slice();
+  redoH.push(h); refresh(h.key); scheduleSave(h.key); updBtns();
+}
+function redo() {
+  const i = lastVisible(redoH); if (i < 0) return;
+  const h = redoH.splice(i, 1)[0];
+  if (h.k === "s") (store[h.key] = store[h.key] || []).push(h.s); else store[h.key] = [];
+  hist.push(h); refresh(h.key); scheduleSave(h.key); updBtns();
+  if (h.key.indexOf(":T") > 0) scheduleCoverage(false);
+}
+function hasInk() { return visKeys().some((k) => (store[k] || []).length); }
+function updBtns() {
+  $("undo").disabled = lastVisible(hist) < 0;
+  $("redo").disabled = lastVisible(redoH) < 0;
+  $("clear").disabled = !hasInk();
+}
+$("undo").addEventListener("click", undo);
+$("redo").addEventListener("click", redo);
+let clearTimer = 0;
+const resetClear = () => { clearTimeout(clearTimer); delete $("clear").dataset.sure; $("clear").textContent = "Hapus halaman"; };
+$("clear").addEventListener("click", () => {
+  if (!$("clear").dataset.sure) {
+    $("clear").dataset.sure = "1"; $("clear").textContent = "Yakin hapus?";
+    clearTimer = setTimeout(resetClear, 2600); return;
+  }
+  resetClear();
+  let resetDone = false;
+  visible().forEach((v) => {
+    if (!v.inkable()) return;
+    const k = v.desc.key, a = store[k] || [];
+    if (!a.length) return;
+    hist.push({ k: "c", key: k, strokes: a.slice() }); store[k] = [];
+    scheduleSave(k); refresh(k);
+    if (v.desc.kind === "trace") {
+      layoutFor(v.desc).items.forEach((it) => { if (it.a != null && doneSet.delete(it.a)) resetDone = true; partRatio.delete(v.desc.idx + ":" + it.a); });
+    }
+  });
+  redoH.length = 0;
+  if (resetDone) { persistDone(); visible().forEach((v) => v.renderText()); }
+  updBtns();
+});
+
+/* ---------- kontrol ---------- */
+function setTool(t) {
+  S.tool = t;
+  $("toolPen").setAttribute("aria-pressed", String(t === "pen"));
+  $("toolEraser").setAttribute("aria-pressed", String(t === "eraser"));
+  $("toolHand").setAttribute("aria-pressed", String(t === "hand"));
+}
+$("toolPen").addEventListener("click", () => setTool("pen"));
+$("toolEraser").addEventListener("click", () => setTool("eraser"));
+$("toolHand").addEventListener("click", () => setTool("hand"));
+$("colors").addEventListener("click", (e) => {
+  const b = e.target.closest(".sw"); if (!b) return;
+  S.color = b.dataset.color;
+  $("colors").querySelectorAll(".sw").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  if (S.tool !== "pen") setTool("pen");
+});
+function updateDot() { const d = Math.max(2, S.brush * 1.8); $("dot").style.width = d + "px"; $("dot").style.height = d + "px"; }
+$("brush").addEventListener("input", () => { S.brush = +$("brush").value; updateDot(); persist(); });
+function syncStylus() { $("stylusOnly").setAttribute("aria-pressed", String(S.stylusOnly)); }
+$("stylusOnly").addEventListener("click", () => { S.stylusOnly = !S.stylusOnly; syncStylus(); });
+$("go").addEventListener("input", () => { S.guide = +$("go").value / 100; visible().forEach((v) => v.renderText()); persist(); });
+$("th").addEventListener("input", () => { S.th = +$("th").value / 100; $("thVal").textContent = $("th").value; persist(); });
+
+/* ---------- simpan gambar ---------- */
+let downloads = null;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600);
+}
+$("overClose").addEventListener("click", () => { $("over").hidden = true; });
+function exportSpread() {
+  const vs = visible().filter((v) => v.desc && v.desc.kind !== "blank");
+  const W = vs[0].ic.width, H = vs[0].ic.height;
+  const out = document.createElement("canvas"); out.width = W * vs.length; out.height = H;
+  const o = out.getContext("2d");
+  vs.forEach((v, i) => { o.drawImage(v.tc, i * W, 0); o.drawImage(v.ic, i * W, 0); });
+  return out;
+}
+$("save").addEventListener("click", () => {
+  if (!ready) return;
+  if (!hasInk()) { toast("Belum ada tulisan untuk disimpan."); return; }
+  let out;
+  try { out = exportSpread(); } catch (err) { toast("Gambar gagal dibuat."); return; }
+  const nums = visible().filter((v) => v.desc && v.desc.kind !== "blank").map((v) => v.desc.idx + 1);
+  const name = "tulis-ayat-hal-" + nums.join("-") + ".png";
+  const fallback = () => { $("overImg").src = out.toDataURL("image/png"); $("over").hidden = false; };
+  if (!downloads) { fallback(); return; }
+  out.toBlob((blob) => {
+    if (!blob) { fallback(); return; }
+    downloads.save({ filename: name, data: blob }).then(() => toast("Gambar disimpan.")).catch((err) => {
+      if (err && err.code === "declined") return;
+      fallback();
+    });
+  }, "image/png");
+});
+
+/* ---------- mulai ---------- */
+load();
+applyMode(); syncVoiceBtn(); syncStylus();
+$("go").value = String(Math.round(S.guide * 100));
+$("th").value = String(Math.round(S.th * 100)); $("thVal").textContent = $("th").value;
+$("rate").value = String(Math.round(S.rate * 100));
+$("brush").value = String(S.brush); updateDot(); setTool("pen");
+if (window.ResizeObserver) new ResizeObserver(() => { if (!busy) relayout(); }).observe($("desk"));
+else window.addEventListener("resize", relayout);
+relayout();
+
+const fontsReady = document.fonts && document.fonts.load
+  ? Promise.race([
+      Promise.all([document.fonts.load("32px 'Amiri Quran'", "بسم"), document.fonts.load("500 12px Inter", "Ab")]),
+      new Promise((r) => setTimeout(r, 3000))
+    ]).catch(() => {})
+  : Promise.resolve();
+
+Promise.all([
+  fetch("quran.json").then((r) => { if (!r.ok) throw new Error("http " + r.status); return r.json(); }),
+  openDB(),
+  fontsReady
+]).then((res) => {
+  idb = res[1];
+  NORM = !amiriLoaded();
+  BK = buildBook(res[0]);
+  const sel = $("surah"); sel.textContent = "";
+  BK.surahs.forEach((s) => {
+    const o = document.createElement("option");
+    o.value = String(s.n); o.textContent = s.n + ". " + s.lat + " (" + s.id + ")";
+    sel.appendChild(o);
+  });
+  ready = true;
+  $("loading").hidden = true;
+  const c0 = Math.min(startC, nPages() - 1);
+  pos = S.mode === "salin" ? c0 * 2 : c0;
+  layoutCache.clear(); loadedKeys.clear();
+  showStatic(); resetCaption();
+}).catch((err) => {
+  $("loading").textContent = "Data Al-Quran gagal dimuat. Muat ulang halaman ini.";
+  $("info").textContent = "Gagal memuat";
+});
+
+if (window.claude && window.claude.use) {
+  window.claude.use("downloads").then((d) => { downloads = d || null; }).catch(() => {});
+}
+})();
+</script>
+
+</body></html>
